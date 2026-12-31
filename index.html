@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AskLight · Grounding Active-Light Reasoning</title>
+  <meta name="description" content="AskLight: Grounding Active-Light Reasoning for Multi-Illuminant White Balance. Explore the method, Infinigen-Light dataset, and interactive results.">
+  <meta name="theme-color" content="#f2f0e8">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=9">
+  <script src="assets/data.js?v=9" defer></script><script src="app.js?v=9" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <a href="#top" class="brand" aria-label="AskLight home">AskLight<span class="dot"></span></a>
+  <nav aria-label="Main navigation"><a href="#overview" data-zh="概览">Overview</a><a href="#dataset" data-zh="数据集">Dataset</a><a href="#method" data-zh="方法">Method</a><a href="#results" data-zh="结果">Results</a></nav>
+  <div class="nav-end"><button id="language" class="language" aria-label="Switch language to Chinese">中文</button></div>
+  <div class="reading-progress" aria-hidden="true"></div>
+</header>
+<main id="main">
+<section class="hero wrap" id="top">
+  <p class="eyebrow" data-zh="光源推理 · 多光源白平衡">Active-light reasoning · Multi-illuminant white balance</p>
+  <div class="light-symbol" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
+  <h1>AskLight<span class="dot"></span></h1>
+  <p class="hero-subtitle" data-zh="以光源推理为基础，理解混合光照">Grounding Active-Light Reasoning<br>for Multi-Illuminant White Balance</p>
+  <p class="hero-description" data-zh="判断哪些光源真正照亮场景，以及它们的光落在哪里。">Which lights are active, and where does their light fall?</p>
+  <div class="actions"><a href="#results" class="button primary" data-zh="探索结果 ↗">Explore results ↗</a><a href="#method" class="button" data-zh="了解方法 ↓">Discover the method ↓</a></div>
+  <div class="hero-images">
+    <figure><img src="assets/hero-input.webp" width="512" height="512" alt="A room under mixed purple and warm illumination"><figcaption><span>01</span><span data-zh="混合光照输入">Mixed illumination</span></figcaption></figure>
+    <figure><img src="assets/hero-light.webp" width="512" height="512" alt="Spatially varying illumination estimated by AskLight"><figcaption><span>02</span><span data-zh="预测光照场">Estimated illumination</span></figcaption></figure>
+    <figure><img src="assets/hero-ours.webp" width="512" height="512" alt="The same room after AskLight white balance"><figcaption><span>03</span><span data-zh="AskLight 白平衡结果">AskLight correction</span></figcaption></figure>
+  </div>
+</section>
+
+<section id="overview" class="section wrap">
+  <div class="section-heading"><p class="eyebrow">01 / <span data-zh="概览">Overview</span></p><h2 data-zh="看见灯具，只是开始。">Seeing a lamp<br>is only the beginning.</h2></div>
+  <div class="intro-grid"><p class="lead" data-zh="可见光源可能没有开启；画面外的光源，也可能照亮整个房间。多光源白平衡需要理解光源与照明区域之间的关系。">A visible light can be switched off. An unseen source can illuminate the room. White balance needs to understand the connection between a source and the regions it lights.</p><p data-zh="AskLight 将视觉语言模型的语义推理与连续光照分解相连接：先修正活动光源集合，再关联其主导照明区域，最后联合细化光源色度与空间混合权重。">AskLight connects semantic reasoning to continuous illumination decomposition. It revises an active-source inventory, grounds each source in a dominant illumination region, and jointly refines illuminant colors and spatial mixture weights.</p></div>
+  <figure class="paper-figure"><button class="zoom-image" data-image="assets/figures-overview.webp" data-caption="AskLight and Infinigen-Light — project overview" aria-label="Enlarge overview figure"><img src="assets/figures-overview.webp" alt="Overview of Infinigen-Light supervision and AskLight active source reasoning" loading="lazy"><span class="zoom-mark">↗</span></button><figcaption><b>FIG. 01</b><span data-zh="从光源状态到空间影响：构建明确的光源—区域关联。">From source status to spatial influence: an explicit source-to-region representation.</span></figcaption></figure>
+  <div class="principles"><article><span class="mini-number">A</span><h3 data-zh="判断状态">Recognize activity</h3><p data-zh="区分活动、关闭和无效的可见光源候选。">Distinguish active, inactive, and invalid visible-source proposals.</p></article><article><span class="mini-number">B</span><h3 data-zh="补全光源">Recover the unseen</h3><p data-zh="移除错误候选，并补充漏检或不可见的光源假设。">Remove false actives and add missed-visible or hidden-source hypotheses.</p></article><article><span class="mini-number">C</span><h3 data-zh="关联照明区域">Ground the influence</h3><p data-zh="根据光源的照明影响，而非灯具位置，关联主导区域。">Associate each source with the region it illuminates, beyond the lamp's location.</p></article></div>
+</section>
+
+<section id="dataset" class="dataset-section section"><div class="wrap">
+  <div class="section-heading"><p class="eyebrow">02 / <span data-zh="数据集">Dataset</span></p><h2>Infinigen-Light<span class="dot"></span></h2><p class="section-intro" data-zh="4 组标注示例，覆盖 3、4、5 个光源；每组均支持光源、输入、L/R 与逐光源权重切换。">4 annotated scenes with 3, 4, or 5 sources. Explore source annotations, input, L/R, and per-source contributions in every scene.</p></div>
+  <div class="dataset-scene-list"><article class="dataset-layout dataset-scene" data-example="1" data-sources="3" data-prefix="assets/dataset-example-1">
+  <div class="dataset-visual"><button class="zoom-image dataset-main-image" data-image="assets/dataset-example-1-INPUT_sources.webp" data-caption="Infinigen-Light · Example 1 · source annotations" aria-label="Enlarge example 1"><img src="assets/dataset-example-1-INPUT_sources.webp" width="1024" height="1024" alt="Example 1 — source annotations" loading="lazy"></button><span class="image-label annotation-image-label">Source annotations</span></div>
+  <div class="dataset-copy"><p class="eyebrow scene-kicker"><span data-zh="示例 1">Example 1</span></p><h3 data-zh="卧室 · 3 个活动光源">Bedroom · 3 active sources</h3>
+  <p class="eyebrow choose-label" data-zh="切换标注视图">Explore the annotations</p>
+  <div class="annotation-buttons"><button data-view="INPUT_sources" aria-pressed="true" data-zh="光源标注">Sources</button><button data-view="INPUT" aria-pressed="false" data-zh="输入图像">Input</button><button data-view="L" aria-pressed="false" data-zh="光照场 L">Illumination L</button><button data-view="R" aria-pressed="false" data-zh="校正参考 R">Reference R</button></div>
+  <div class="weight-buttons"><button data-view="weight_L0" aria-pressed="false"><i class="swatch" style="background:#b8e2f7"></i><span>α<sub>0</sub></span></button><button data-view="weight_L1" aria-pressed="false"><i class="swatch" style="background:#e0e993"></i><span>α<sub>1</sub></span></button><button data-view="weight_L2" aria-pressed="false"><i class="swatch" style="background:#cce7f1"></i><span>α<sub>2</sub></span></button></div>
+  </div>
+</article><article class="dataset-layout dataset-scene" data-example="2" data-sources="3" data-prefix="assets/dataset-example-2">
+  <div class="dataset-visual"><button class="zoom-image dataset-main-image" data-image="assets/dataset-example-2-INPUT_sources.webp" data-caption="Infinigen-Light · Example 2 · source annotations" aria-label="Enlarge example 2"><img src="assets/dataset-example-2-INPUT_sources.webp" width="1024" height="1024" alt="Example 2 — source annotations" loading="lazy"></button><span class="image-label annotation-image-label">Source annotations</span></div>
+  <div class="dataset-copy"><p class="eyebrow scene-kicker"><span data-zh="示例 2">Example 2</span></p><h3 data-zh="餐厅 · 3 个活动光源">Dining room · 3 active sources</h3>
+  <p class="eyebrow choose-label" data-zh="切换标注视图">Explore the annotations</p>
+  <div class="annotation-buttons"><button data-view="INPUT_sources" aria-pressed="true" data-zh="光源标注">Sources</button><button data-view="INPUT" aria-pressed="false" data-zh="输入图像">Input</button><button data-view="L" aria-pressed="false" data-zh="光照场 L">Illumination L</button><button data-view="R" aria-pressed="false" data-zh="校正参考 R">Reference R</button></div>
+  <div class="weight-buttons"><button data-view="weight_L0" aria-pressed="false"><i class="swatch" style="background:#fea3f0"></i><span>α<sub>0</sub></span></button><button data-view="weight_L1" aria-pressed="false"><i class="swatch" style="background:#c7d2ef"></i><span>α<sub>1</sub></span></button><button data-view="weight_L2" aria-pressed="false"><i class="swatch" style="background:#bfe7eb"></i><span>α<sub>2</sub></span></button></div>
+  </div>
+</article><article class="dataset-layout dataset-scene" data-example="3" data-sources="4" data-prefix="assets/dataset-example-3">
+  <div class="dataset-visual"><button class="zoom-image dataset-main-image" data-image="assets/dataset-example-3-INPUT_sources.webp" data-caption="Infinigen-Light · Example 3 · source annotations" aria-label="Enlarge example 3"><img src="assets/dataset-example-3-INPUT_sources.webp" width="1024" height="1024" alt="Example 3 — source annotations" loading="lazy"></button><span class="image-label annotation-image-label">Source annotations</span></div>
+  <div class="dataset-copy"><p class="eyebrow scene-kicker"><span data-zh="示例 3">Example 3</span></p><h3 data-zh="卧室 · 4 个活动光源">Bedroom · 4 active sources</h3>
+  <p class="eyebrow choose-label" data-zh="切换标注视图">Explore the annotations</p>
+  <div class="annotation-buttons"><button data-view="INPUT_sources" aria-pressed="true" data-zh="光源标注">Sources</button><button data-view="INPUT" aria-pressed="false" data-zh="输入图像">Input</button><button data-view="L" aria-pressed="false" data-zh="光照场 L">Illumination L</button><button data-view="R" aria-pressed="false" data-zh="校正参考 R">Reference R</button></div>
+  <div class="weight-buttons"><button data-view="weight_L0" aria-pressed="false"><i class="swatch" style="background:#ffedde"></i><span>α<sub>0</sub></span></button><button data-view="weight_L1" aria-pressed="false"><i class="swatch" style="background:#c5f5e2"></i><span>α<sub>1</sub></span></button><button data-view="weight_L2" aria-pressed="false"><i class="swatch" style="background:#f3cad0"></i><span>α<sub>2</sub></span></button><button data-view="weight_L3" aria-pressed="false"><i class="swatch" style="background:#f4e6c9"></i><span>α<sub>3</sub></span></button></div>
+  </div>
+</article><article class="dataset-layout dataset-scene" data-example="4" data-sources="5" data-prefix="assets/dataset-example-4">
+  <div class="dataset-visual"><button class="zoom-image dataset-main-image" data-image="assets/dataset-example-4-INPUT_sources.webp" data-caption="Infinigen-Light · Example 4 · source annotations" aria-label="Enlarge example 4"><img src="assets/dataset-example-4-INPUT_sources.webp" width="1024" height="1024" alt="Example 4 — source annotations" loading="lazy"></button><span class="image-label annotation-image-label">Source annotations</span></div>
+  <div class="dataset-copy"><p class="eyebrow scene-kicker"><span data-zh="示例 4">Example 4</span></p><h3 data-zh="客厅 · 5 个活动光源">Living room · 5 active sources</h3>
+  <p class="eyebrow choose-label" data-zh="切换标注视图">Explore the annotations</p>
+  <div class="annotation-buttons"><button data-view="INPUT_sources" aria-pressed="true" data-zh="光源标注">Sources</button><button data-view="INPUT" aria-pressed="false" data-zh="输入图像">Input</button><button data-view="L" aria-pressed="false" data-zh="光照场 L">Illumination L</button><button data-view="R" aria-pressed="false" data-zh="校正参考 R">Reference R</button></div>
+  <div class="weight-buttons"><button data-view="weight_L0" aria-pressed="false"><i class="swatch" style="background:#ffdabb"></i><span>α<sub>0</sub></span></button><button data-view="weight_L1" aria-pressed="false"><i class="swatch" style="background:#e6e6d8"></i><span>α<sub>1</sub></span></button><button data-view="weight_L2" aria-pressed="false"><i class="swatch" style="background:#baddf0"></i><span>α<sub>2</sub></span></button><button data-view="weight_L3" aria-pressed="false"><i class="swatch" style="background:#e7b7b5"></i><span>α<sub>3</sub></span></button><button data-view="weight_L4" aria-pressed="false"><i class="swatch" style="background:#d6f0da"></i><span>α<sub>4</sub></span></button></div>
+  </div>
+</article></div>
+</div></section>
+
+<section id="method" class="method-section section"><div class="wrap">
+  <div class="section-heading"><p class="eyebrow">03 / <span data-zh="方法">Method</span></p><h2 data-zh="先理解光源，<br>再分解光照。">Reason about the light.<br>Then decompose it.</h2><p class="section-intro" data-zh="离散的光源假设，连接连续的物理光照模型。">Discrete source hypotheses meet a continuous physical model.</p></div>
+  <div class="method-layout"><figure class="method-figure"><button class="zoom-image" data-image="assets/figures-method.webp" data-caption="AskLight — full method pipeline" aria-label="Enlarge method pipeline"><img src="assets/figures-method.webp" alt="AskLight architecture with VLM input preparation, two-stage reasoning, and recurrent white balance correction" loading="lazy"><span class="zoom-mark">↗</span></button></figure><div class="method-steps"><article><span>01</span><div><h3 data-zh="构建候选">Prepare the evidence</h3><p data-zh="结合光源检测、Gray-Pixel 线索和区域提议，为推理提供结构化输入。">Source detections, Gray-Pixel cues, and region proposals provide structured evidence.</p></div></article><article><span>02</span><div><h3 data-zh="两阶段推理">Reason in two stages</h3><p data-zh="共享 VLM 先判断光源状态，再修正光源集合并建立光源—区域关联。">A shared VLM classifies source status, then revises the inventory and grounds source-to-region relations.</p></div></article><article><span>03</span><div><h3 data-zh="循环细化">Refine together</h3><p data-zh="可变数量的光源候选初始化颜色和空间先验，循环模块联合更新混合权重与色度。">A variable set of candidates initializes colors and spatial priors. Recurrent updates refine weights and chromaticities together.</p></div></article><div class="equation" aria-label="Illumination is the weighted sum of illuminant colors">L(x) = ∑<sub>k</sub> α<sub>k</sub>(x) c<sub>k</sub><small data-zh="空间混合 → 光照场 → 白平衡">Spatial mixtures → illumination → white balance</small></div></div></div>
+<!-- VLM EXAMPLES -->
+  <div class="vlm-section" id="vlm-reasoning">
+    <div class="vlm-heading"><p class="eyebrow" data-zh="VLM / 具体判断">VLM / Decisions in detail</p><h3 data-zh="看见判断，<br>对照真值。">See the decisions.<br>Compare the ground truth.</h3><p data-zh="Infinigen-Light 三光源与四光源实例：并排查看 VLM 判断与 GT。">Two Infinigen-Light scenes with three and four active sources. Compare VLM decisions with GT.</p></div>
+    <div class="vlm-tabs example-pagination" aria-label="VLM example"><span class="example-label" data-zh="示例">Example</span><div class="example-pages"><button data-vlm-case="1" aria-controls="vlm-example-1" aria-label="Example 1" aria-pressed="true">1</button><button data-vlm-case="2" aria-controls="vlm-example-2" aria-label="Example 2" aria-pressed="false">2</button></div></div>
+    <div class="vlm-examples"><article id="vlm-example-1" class="vlm-example" aria-label="Example 1 VLM and GT decisions">
+  <div class="vlm-case-heading"><span><span data-zh="示例 1">Example 1</span> · 3 <span data-zh="个活动光源">active sources</span></span></div>
+  <div class="vlm-evidence"><figure><button class="zoom-image" data-image="assets/vlm-example-1-status.webp" data-caption="VLM · Proposal status" aria-label="Enlarge VLM · Proposal status"><img src="assets/vlm-example-1-status.webp" alt="VLM · Proposal status" loading="lazy"><span class="zoom-mark">↗</span></button><figcaption data-zh="VLM · 候选状态">VLM · Proposal status</figcaption></figure><figure><button class="zoom-image" data-image="assets/vlm-example-1-gt.webp" data-caption="GT · Source annotations" aria-label="Enlarge GT · Source annotations"><img src="assets/vlm-example-1-gt.webp" alt="GT · Source annotations" loading="lazy"><span class="zoom-mark">↗</span></button><figcaption data-zh="GT · 光源标注">GT · Source annotations</figcaption></figure><figure><button class="zoom-image" data-image="assets/vlm-example-1-regions.webp" data-caption="MIRF · Region input" aria-label="Enlarge MIRF · Region input"><img src="assets/vlm-example-1-regions.webp" alt="MIRF · Region input" loading="lazy"><span class="zoom-mark">↗</span></button><figcaption data-zh="MIRF · 区域输入">MIRF · Region input</figcaption></figure></div>
+  <p class="vlm-gt-source-list">GT: L0: ACTIVE · L1: ACTIVE · L2: INACTIVE · L3: INACTIVE · L4: ACTIVE / HIDDEN</p>
+  <div class="vlm-judgments"><div><p class="eyebrow" data-zh="任务 1 / 候选状态对照">Task 1 / Proposal status comparison</p><div class="table-container"><table class="vlm-comparison-table"><thead><tr><th data-zh="候选编号">Proposal ID</th><th data-zh="GT 光源">GT source</th><th data-zh="VLM 状态">VLM status</th><th data-zh="GT 状态">GT status</th><th data-zh="匹配">Match</th></tr></thead><tbody><tr><th scope="row">D1</th><td>L0</td><td>ACTIVE</td><td>ACTIVE</td><td aria-label="Match">✓</td></tr><tr><th scope="row">D2</th><td>L2</td><td>INACTIVE</td><td>INACTIVE</td><td aria-label="Match">✓</td></tr><tr><th scope="row">D3</th><td>L1</td><td>ACTIVE</td><td>ACTIVE</td><td aria-label="Match">✓</td></tr><tr><th scope="row">D4</th><td>L3</td><td>INACTIVE</td><td>INACTIVE</td><td aria-label="Match">✓</td></tr></tbody></table></div></div>
+  <div><p class="eyebrow" data-zh="任务 2 / 光源与区域对照">Task 2 / Source-to-region comparison</p><div class="table-container"><table class="vlm-comparison-table"><thead><tr><th data-zh="光源编号">Source ID</th><th data-zh="GT 光源">GT source</th><th data-zh="VLM 区域">VLM region</th><th data-zh="GT 区域">GT region</th><th data-zh="匹配">Match</th></tr></thead><tbody><tr><th scope="row">D1</th><td>L0</td><td>M4</td><td>M4</td><td aria-label="Match">✓</td></tr><tr><th scope="row">D3</th><td>L1</td><td>M1</td><td>M1</td><td aria-label="Match">✓</td></tr><tr><th scope="row">H1</th><td>L4</td><td>M1</td><td>M1</td><td aria-label="Match">✓</td></tr></tbody></table></div></div></div>
+  <div class="vlm-reference-controls"><details class="vlm-raw"><summary data-zh="查看 VLM 与 GT 原始输出">View raw VLM and GT outputs</summary><div class="vlm-raw-pair"><div><b>VLM</b><pre><code>{
+  &quot;task1&quot;: {
+    &quot;sources&quot;: [
+      {
+        &quot;id&quot;: &quot;D1&quot;,
+        &quot;status&quot;: &quot;ACTIVE&quot;
+      },
+      {
+        &quot;id&quot;: &quot;D2&quot;,
+        &quot;status&quot;: &quot;INACTIVE&quot;
+      },
+      {
+        &quot;id&quot;: &quot;D3&quot;,
+        &quot;status&quot;: &quot;ACTIVE&quot;
+      },
+      {
+        &quot;id&quot;: &quot;D4&quot;,
+        &quot;status&quot;: &quot;INACTIVE&quot;
+      }
+    ]
+  },
+  &quot;task2&quot;: {
+    &quot;active&quot;: [
+      [
+        &quot;D1&quot;,
+        &quot;M4&quot;
+      ],
+      [
+        &quot;D3&quot;,
+        &quot;M1&quot;
+      ]
+    ],
+    &quot;extra&quot;: [
+      [
+        &quot;H1&quot;,
+        &quot;M1&quot;
+      ]
+    ]
+  }
+}</code></pre></div><div><b>GT</b><pre><code>{
+  &quot;task1&quot;: {
+    &quot;sources&quot;: [
+      {
+        &quot;id&quot;: &quot;D1&quot;,
+        &quot;status&quot;: &quot;ACTIVE&quot;
+      },
+      {
+        &quot;id&quot;: &quot;D2&quot;,
+        &quot;status&quot;: &quot;INACTIVE&quot;
+      },
+      {
+        &quot;id&quot;: &quot;D3&quot;,
+        &quot;status&quot;: &quot;ACTIVE&quot;
+      },
+      {
+        &quot;id&quot;: &quot;D4&quot;,
+        &quot;status&quot;: &quot;INACTIVE&quot;
+      }
+    ]
+  },
+  &quot;task2&quot;: {
+    &quot;active&quot;: [
+      [
+        &quot;D1&quot;,
+        &quot;M4&quot;
+      ],
+      [
+        &quot;D3&quot;,
+        &quot;M1&quot;
+      ]
+    ],
+    &quot;extra&quot;: [
+      [
+        &quot;H1&quot;,
+        &quot;M1&quot;
+      ]
+    ]
+  }
+}</code></pre></div></div></details></div>
+</article><article id="vlm-example-2" class="vlm-example" aria-label="Example 2 VLM and GT decisions" hidden>
+  <div class="vlm-case-heading"><span><span data-zh="示例 2">Example 2</span> · 4 <span data-zh="个活动光源">active sources</span></span></div>
+  <div class="vlm-evidence"><figure><button class="zoom-image" data-image="assets/vlm-example-2-status.webp" data-caption="VLM · Proposal status" aria-label="Enlarge VLM · Proposal status"><img src="assets/vlm-example-2-status.webp" alt="VLM · Proposal status" loading="lazy"><span class="zoom-mark">↗</span></button><figcaption data-zh="VLM · 候选状态">VLM · Proposal status</figcaption></figure><figure><button class="zoom-image" data-image="assets/vlm-example-2-gt.webp" data-caption="GT · Source annotations" aria-label="Enlarge GT · Source annotations"><img src="assets/vlm-example-2-gt.webp" alt="GT · Source annotations" loading="lazy"><span class="zoom-mark">↗</span></button><figcaption data-zh="GT · 光源标注">GT · Source annotations</figcaption></figure><figure><button class="zoom-image" data-image="assets/vlm-example-2-regions.webp" data-caption="MIRF · Region input" aria-label="Enlarge MIRF · Region input"><img src="assets/vlm-example-2-regions.webp" alt="MIRF · Region input" loading="lazy"><span class="zoom-mark">↗</span></button><figcaption data-zh="MIRF · 区域输入">MIRF · Region input</figcaption></figure></div>
+  <p class="vlm-gt-source-list">GT: L0: ACTIVE · L1: ACTIVE · L2: ACTIVE · L3: INACTIVE · L4: ACTIVE / HIDDEN</p>
+  <div class="vlm-judgments"><div><p class="eyebrow" data-zh="任务 1 / 候选状态对照">Task 1 / Proposal status comparison</p><div class="table-container"><table class="vlm-comparison-table"><thead><tr><th data-zh="候选编号">Proposal ID</th><th data-zh="GT 光源">GT source</th><th data-zh="VLM 状态">VLM status</th><th data-zh="GT 状态">GT status</th><th data-zh="匹配">Match</th></tr></thead><tbody><tr><th scope="row">D1</th><td>L0</td><td>ACTIVE</td><td>ACTIVE</td><td aria-label="Match">✓</td></tr><tr><th scope="row">D2</th><td>L3</td><td>INACTIVE</td><td>INACTIVE</td><td aria-label="Match">✓</td></tr><tr><th scope="row">D3</th><td>L2</td><td>ACTIVE</td><td>ACTIVE</td><td aria-label="Match">✓</td></tr><tr><th scope="row">D4</th><td>L1</td><td>ACTIVE</td><td>ACTIVE</td><td aria-label="Match">✓</td></tr></tbody></table></div></div>
+  <div><p class="eyebrow" data-zh="任务 2 / 光源与区域对照">Task 2 / Source-to-region comparison</p><div class="table-container"><table class="vlm-comparison-table"><thead><tr><th data-zh="光源编号">Source ID</th><th data-zh="GT 光源">GT source</th><th data-zh="VLM 区域">VLM region</th><th data-zh="GT 区域">GT region</th><th data-zh="匹配">Match</th></tr></thead><tbody><tr><th scope="row">D1</th><td>L0</td><td>M3</td><td>M3</td><td aria-label="Match">✓</td></tr><tr><th scope="row">D3</th><td>L2</td><td>M5</td><td>M5</td><td aria-label="Match">✓</td></tr><tr><th scope="row">D4</th><td>L1</td><td>M3</td><td>M3</td><td aria-label="Match">✓</td></tr><tr><th scope="row">H1</th><td>L4</td><td>M5</td><td>M5</td><td aria-label="Match">✓</td></tr></tbody></table></div></div></div>
+  <div class="vlm-reference-controls"><details class="vlm-raw"><summary data-zh="查看 VLM 与 GT 原始输出">View raw VLM and GT outputs</summary><div class="vlm-raw-pair"><div><b>VLM</b><pre><code>{
+  &quot;task1&quot;: {
+    &quot;sources&quot;: [
+      {
+        &quot;id&quot;: &quot;D1&quot;,
+        &quot;status&quot;: &quot;ACTIVE&quot;
+      },
+      {
+        &quot;id&quot;: &quot;D2&quot;,
+        &quot;status&quot;: &quot;INACTIVE&quot;
+      },
+      {
+        &quot;id&quot;: &quot;D3&quot;,
+        &quot;status&quot;: &quot;ACTIVE&quot;
+      },
+      {
+        &quot;id&quot;: &quot;D4&quot;,
+        &quot;status&quot;: &quot;ACTIVE&quot;
+      }
+    ]
+  },
+  &quot;task2&quot;: {
+    &quot;active&quot;: [
+      [
+        &quot;D1&quot;,
+        &quot;M3&quot;
+      ],
+      [
+        &quot;D3&quot;,
+        &quot;M5&quot;
+      ],
+      [
+        &quot;D4&quot;,
+        &quot;M3&quot;
+      ]
+    ],
+    &quot;extra&quot;: [
+      [
+        &quot;H1&quot;,
+        &quot;M5&quot;
+      ]
+    ]
+  }
+}</code></pre></div><div><b>GT</b><pre><code>{
+  &quot;task1&quot;: {
+    &quot;sources&quot;: [
+      {
+        &quot;id&quot;: &quot;D1&quot;,
+        &quot;status&quot;: &quot;ACTIVE&quot;
+      },
+      {
+        &quot;id&quot;: &quot;D2&quot;,
+        &quot;status&quot;: &quot;INACTIVE&quot;
+      },
+      {
+        &quot;id&quot;: &quot;D3&quot;,
+        &quot;status&quot;: &quot;ACTIVE&quot;
+      },
+      {
+        &quot;id&quot;: &quot;D4&quot;,
+        &quot;status&quot;: &quot;ACTIVE&quot;
+      }
+    ]
+  },
+  &quot;task2&quot;: {
+    &quot;active&quot;: [
+      [
+        &quot;D1&quot;,
+        &quot;M3&quot;
+      ],
+      [
+        &quot;D3&quot;,
+        &quot;M5&quot;
+      ],
+      [
+        &quot;D4&quot;,
+        &quot;M3&quot;
+      ]
+    ],
+    &quot;extra&quot;: [
+      [
+        &quot;H1&quot;,
+        &quot;M5&quot;
+      ]
+    ]
+  }
+}</code></pre></div></div></details></div>
+</article></div>
+  </div>
+<!-- /VLM EXAMPLES -->
+  <div class="iteration-note"><div><p class="eyebrow" data-zh="循环分解 · 3 次迭代">Recurrent decomposition · 3 iterations</p><h3 data-zh="三次迭代，逐步细化。">Three iterations.<br>Progressive refinement.</h3><p data-zh="AskLight 通过 3 次循环细化，逐轮联合更新空间混合权重与候选光源颜色，并通过可微物理合成重建光照。">AskLight performs three recurrent refinement iterations. Each round jointly updates spatial mixture weights and candidate colors through differentiable physical composition.</p></div><button class="zoom-image" data-image="assets/figures-iteration.webp" data-caption="Recurrent refinement — iteration visualization" aria-label="Enlarge iteration figure"><img src="assets/figures-iteration.webp" alt="Illumination and white balance improving over three refinement rounds" loading="lazy"><span class="zoom-mark">↗</span></button></div>
+</div></section>
+
+<section id="results" class="section wrap">
+  <div class="section-heading"><p class="eyebrow">04 / <span data-zh="结果">Results</span></p><h2 data-zh="同一个场景，<br>更自然的色彩。">The same scene.<br>A clearer sense of color.</h2></div>
+  <div class="explorer">
+    <div class="explorer-toolbar"><div class="segmented" aria-label="Result dataset"><button data-dataset="infinigen" aria-pressed="true">Infinigen-Light</button><button data-dataset="lsmi" aria-pressed="false">LSMI</button><button data-dataset="miiw" aria-pressed="false">MIIW</button></div><div class="sample-controls"><button id="previous" class="icon-button" aria-label="Previous sample">←</button><div class="example-pagination"><span class="example-label" data-zh="示例">Example</span><div id="sample-pages" class="example-pages" role="group" aria-label="Result example"></div></div><button id="next" class="icon-button" aria-label="Next sample">→</button></div></div>
+    <div class="comparison-layout"><div><div class="comparison" id="comparison"><img id="compare-after" width="512" height="512" alt="AskLight white-balanced result"><img id="compare-before" class="before" width="512" height="512" alt="Original mixed illumination input"><span class="image-label label-left" data-zh="输入">Input</span><span class="image-label label-right">AskLight</span><div class="divider"><span>‹ ›</span></div><input id="compare-slider" type="range" min="0" max="100" value="50" aria-label="Input and AskLight comparison divider"></div><div class="compare-caption"><span data-zh="← 拖动查看对比 →">← Drag to compare →</span><span id="case-counter">01 / 5</span></div></div><div class="comparison-side"><div class="output-header"><h3 data-zh="方法对比">Across methods</h3><div class="segmented compact" aria-label="Output type"><button data-output="R" aria-pressed="true" title="White-balanced image">R</button><button data-output="L" aria-pressed="false" title="Illumination field">L</button></div></div><p class="output-description" id="output-description">R · White-balanced images</p><div class="method-grid" id="method-grid"></div></div></div>
+  </div>
+
+<div id="benchmarks" class="results-benchmarks">
+  <h3 class="results-table-heading" data-zh="定量对比">Quantitative comparison</h3>
+  <div class="full-benchmark">
+    <div class="table-container" tabindex="0" role="region" aria-label="Benchmark comparison table">
+    <table class="benchmark-table"><caption data-zh="三个数据集的平均角误差（°），越低越好。">Mean angular error (°) across three datasets. Lower is better.</caption>
+      <thead><tr><th rowspan="2" scope="col" data-zh="方法">Method</th><th colspan="2" scope="colgroup">Infinigen-Light</th><th colspan="2" scope="colgroup">LSMI · All</th><th colspan="2" scope="colgroup">MIIW</th></tr><tr><th scope="col">L (°) ↓</th><th scope="col">R (°) ↓</th><th scope="col">L (°) ↓</th><th scope="col">R (°) ↓</th><th scope="col">L (°) ↓</th><th scope="col">R (°) ↓</th></tr></thead>
+      <tbody id="benchmark-body"><tr><th scope="row">C5</th><td>5.154</td><td>5.034</td><td>2.171</td><td>2.849</td><td>2.83</td><td>2.95</td></tr><tr><th scope="row">CCMNet</th><td>5.386</td><td>5.256</td><td>2.305</td><td>2.991</td><td>2.77</td><td>2.92</td></tr><tr><th scope="row">FC4</th><td>4.638</td><td>4.560</td><td>2.202</td><td>2.869</td><td>2.82</td><td>3.03</td></tr><tr><th scope="row">GCC</th><td>5.111</td><td>4.983</td><td>3.037</td><td>3.647</td><td>3.85</td><td>4.27</td></tr><tr><th scope="row">AID</th><td>5.234</td><td>5.100</td><td>2.693</td><td>3.425</td><td>2.64</td><td>2.85</td></tr><tr><th scope="row">VLM-CC</th><td>8.101</td><td>7.570</td><td>3.385</td><td>3.846</td><td>2.73</td><td>2.89</td></tr><tr><th scope="row">LSMI-U</th><td>4.365</td><td>4.217</td><td>2.340</td><td>2.524</td><td>2.93</td><td>2.99</td></tr><tr class="ours-row"><th scope="row">AskLight</th><td>3.935</td><td>3.888</td><td>1.806</td><td>2.252</td><td>2.63</td><td>2.82</td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+</section>
+
+</main>
+<dialog id="lightbox" aria-labelledby="lightbox-caption"><div class="lightbox-toolbar"><p id="lightbox-caption"></p><div><a id="lightbox-original" target="_blank" rel="noopener" data-zh="打开图像 ↗">Open image ↗</a><button id="close-lightbox" aria-label="Close image">×</button></div></div><div class="lightbox-body"><img id="lightbox-image" alt=""></div></dialog>
+<noscript><p class="noscript-note">Enable JavaScript to explore comparisons. All overview and method figures remain available.</p></noscript>
+</body>
+</html>
